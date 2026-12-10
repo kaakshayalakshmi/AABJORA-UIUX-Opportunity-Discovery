@@ -6,3 +6,5 @@ coverage/
 *.log
 AABJORA_UI_UX_Opportunity_Discovery.zip
 *.zip
+/App.jsx
+/AABJORA_WhatsApp_Handover/
