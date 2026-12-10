@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Production build | `npm run build` | Passed — Vite generated `dist/`. |
 | Lint | `npm run lint` | Passed — active React and local feed source have no warnings or errors. |
-| Unit tests | `npm run test` | Passed — 6 files, 16 tests. |
+| Unit tests | `npm run test` | Passed — 7 files, 18 tests. |
 | Search | Local browser: searched `react` | Passed — URL became `?query=react`; one matching result appeared. |
 | Combined URL filters | Local browser: `type=Internship&workMode=Remote` | Passed — two matching remote internships appeared; controls reflected both filters. |
 | Details route | Local browser: `/opportunities/fe-001` | Passed — opportunity metadata, description, skills, benefits, and related roles appeared. |
