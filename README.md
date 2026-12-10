@@ -31,7 +31,9 @@ Copy `.env.example` to `.env` and set `VITE_OPPORTUNITY_SOURCE=spring` when the 
 
 ## Figma handoff
 
-The editable file is [AABJORA — Opportunity Discovery UI/UX](https://www.figma.com/design/Xgs1ztcMiqVnBTZjtSrONi/AABJORA-%E2%80%94-Opportunity-Discovery-UI-UX?node-id=0-1). It contains editable AABJORA local components and a desktop homepage. Figma's team AI-credit limit stopped the native agent before it could generate the planned listings, details, and responsive frames; use the established component system and the React app as the source of truth for those follow-on screens.
+The editable file is [AABJORA — Opportunity Discovery UI/UX](https://www.figma.com/design/Xgs1ztcMiqVnBTZjtSrONi/AABJORA-%E2%80%94-Opportunity-Discovery-UI-UX?node-id=0-1). It contains local components, a desktop homepage and a browse-opportunities frame. Figma reported exhausted daily AI credits; details, responsive frames, and prototype flow require completion and verification. The sharing dialog indicates team members can view; wider link access was not verified.
+
+Spring Page responses currently load only the first page; filters and load-more operate on the records received. A real team backend, pagination contract, authentication, and CORS policy must be tested together before integration is complete.
 
 ## Coverage and limitations
 

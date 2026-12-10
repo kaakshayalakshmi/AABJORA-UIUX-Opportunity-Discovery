@@ -28,7 +28,7 @@ export default function OpportunityCard({ opportunity, variant = 'standard' }) {
     <div className="card-title-row"><div><p className="eyebrow">{opportunity.company}</p><h3><Link to={`/opportunities/${opportunity.id}`}>{opportunity.title}</Link></h3></div></div>
     <OpportunityMeta opportunity={opportunity} />
     <div className="tag-list">{opportunity.skills.slice(0, 3).map((skill) => <span key={skill} className="tag">{skill}</span>)}</div>
-    <div className="card-facts"><span>#{opportunity.id}</span><span className={opportunity.isExpired ? 'status-expired' : 'status-open'}>{opportunity.status || 'Open'}</span><span>Deadline: {deadline}</span></div>
+    <div className="card-facts"><span>#{opportunity.id}</span><span className={opportunity.isExpired || opportunity.isClosed ? 'status-expired' : 'status-open'}>{opportunity.status || 'Open'}</span><span>Deadline: {deadline}</span></div>
     <div className="card-footer"><span className="posted"><Clock3 size={14} />{opportunity.postedDaysAgo === null ? 'Posting date unavailable' : opportunity.postedDaysAgo === 1 ? 'Posted today' : `Posted ${opportunity.postedDaysAgo} days ago`}</span><div className="card-actions"><Link className="card-link" to={`/opportunities/${opportunity.id}`}>View details <ChevronRight size={16} /></Link>{handoff && (handoff.external ? <a className="card-link" href={handoff.href} target="_blank" rel="noopener noreferrer">{handoff.label} <ExternalLink size={15} /></a> : <Link className="card-link" to={handoff.href}>{handoff.label} <ChevronRight size={16} /></Link>)}</div></div>
   </article>;
 }

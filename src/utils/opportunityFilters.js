@@ -15,6 +15,8 @@ export const defaultFilters = {
 };
 
 export function filterOpportunities(items, filters, listingType = 'all') {
+  const bounds = [filters.minimumCompensation, filters.maximumCompensation];
+  if (bounds.some((value) => value !== '' && (!Number.isFinite(Number(value)) || Number(value) < 0)) || (bounds.every((value) => value !== '') && Number(bounds[0]) > Number(bounds[1]))) return [];
   const normalizedQuery = filters.query.trim().toLowerCase();
   const filtered = items.filter((item) => {
     const searchable = [item.title, item.company, item.location, item.category, ...item.skills].join(' ').toLowerCase();
@@ -26,7 +28,7 @@ export function filterOpportunities(items, filters, listingType = 'all') {
     if (filters.workMode && item.workMode !== filters.workMode) return false;
     if (filters.type && !item.type.toLowerCase().includes(filters.type.toLowerCase())) return false;
     if (filters.experience && item.experience !== filters.experience) return false;
-    if (filters.status === 'open' && item.isExpired) return false;
+    if (filters.status === 'open' && (item.isExpired || item.isClosed)) return false;
     if (filters.status === 'expired' && !item.isExpired) return false;
     if (filters.paidOnly && !(item.compensationMin > 0 || item.compensationMax > 0 || item.compensation > 0)) return false;
     if (filters.currency && item.compensationCurrency !== filters.currency) return false;

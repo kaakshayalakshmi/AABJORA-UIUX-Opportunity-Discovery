@@ -1,9 +1,14 @@
 export function applicationHandoff(opportunity) {
-  if (!opportunity || opportunity.isExpired) return null;
+  if (!opportunity || opportunity.isExpired || opportunity.isClosed || /^(closed|inactive|expired|filled|cancelled|canceled|archived)$/i.test(opportunity.status || '')) return null;
   if (opportunity.applicationUrl) {
-    return { href: opportunity.applicationUrl, external: /^https?:\/\//i.test(opportunity.applicationUrl), label: 'Apply on source' };
+    try {
+      const url = new URL(opportunity.applicationUrl);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
+      return { href: url.href, external: true, label: 'Apply on source' };
+    } catch { return null; }
   }
   const route = import.meta.env.VITE_APPLICATION_ROUTE || '/apply';
+  if (!/^\/(?!\/)/.test(route)) return null;
   const query = new URLSearchParams({
     opportunityId: opportunity.id,
     title: opportunity.title,

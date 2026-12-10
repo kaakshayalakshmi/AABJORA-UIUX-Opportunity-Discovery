@@ -23,7 +23,7 @@ export function mapJobicy(job, fetchedAt) {
     // Different currencies and periods are not comparable; numeric filters cannot use these amounts safely.
     compensation: null, compensationMin: minimum, compensationMax: maximum, compensationCurrency: job.salaryCurrency || null, compensationPeriod: job.salaryPeriod || null, compensationLabel, experience: plainText(job.jobLevel) || 'Not specified', skills: [],
     postedDaysAgo: Number.isFinite(published) ? Math.max(1, Math.floor((Date.now() - published) / 86400000) + 1) : null,
-    deadline, status: expired ? 'Expired' : 'Open', isExpired: expired, description: plainText(job.jobDescription || job.jobExcerpt) || 'See the original listing for details.',
+    deadline, status: expired ? 'Expired' : 'Open', isExpired: expired, isClosed: expired, description: plainText(job.jobDescription || job.jobExcerpt) || 'See the original listing for details.',
     responsibilities: [], qualifications: [], benefits: [], logoTone: 'indigo', source: 'Jobicy', sourceUrl: job.url, applicationUrl: job.url, fetchedAt,
   };
 }

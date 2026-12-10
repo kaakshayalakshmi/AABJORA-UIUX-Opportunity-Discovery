@@ -38,3 +38,5 @@
 .card-footer { align-items:end; }
 .card-actions { display:flex; flex-direction:column; align-items:end; gap:5px; }
 .expired-note { display:inline-flex; align-items:center; min-height:44px; color:#a73748; font-size:.8rem; font-weight:800; }
+.mobile-quick-facts { display:none; }
+@media (max-width:780px) { .mobile-quick-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; padding:20px 0; border-bottom:1px solid var(--line); } }

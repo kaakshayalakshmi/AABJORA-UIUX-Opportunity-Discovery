@@ -11,6 +11,7 @@ function list(value) {
 }
 
 function number(value) {
+  if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
@@ -28,7 +29,8 @@ function formatCompensation(minimum, maximum, currency, period, supplied) {
 }
 
 export function isExpired(deadline) {
-  const timestamp = Date.parse(deadline || '');
+  const value = typeof deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(deadline) ? `${deadline}T23:59:59.999` : deadline;
+  const timestamp = Date.parse(value || '');
   return Number.isFinite(timestamp) && timestamp < Date.now();
 }
 
@@ -40,8 +42,9 @@ export function normalizeSpringOpportunity(raw) {
   const compensationMin = number(raw.compensationMin ?? raw.stipendMin ?? raw.salaryMin ?? raw.compensation);
   const compensationMax = number(raw.compensationMax ?? raw.stipendMax ?? raw.salaryMax ?? raw.compensation);
   const deadline = raw.deadline ?? raw.applicationDeadline ?? null;
-  const expired = raw.status?.toLowerCase() === 'expired' || isExpired(deadline);
   const suppliedStatus = text(raw.status ?? raw.availability, '');
+  const expired = suppliedStatus.toLowerCase() === 'expired' || isExpired(deadline);
+  const isClosed = expired || /^(closed|inactive|filled|cancelled|canceled|archived)$/i.test(suppliedStatus) || raw.active === false || raw.isActive === false;
 
   return {
     id: String(id),
@@ -62,8 +65,9 @@ export function normalizeSpringOpportunity(raw) {
     skills: list(raw.skills ?? raw.requiredSkills),
     postedDaysAgo: number(raw.postedDaysAgo),
     deadline,
-    status: expired ? 'Expired' : (suppliedStatus || 'Open'),
+    status: expired ? 'Expired' : (suppliedStatus || (isClosed ? 'Inactive' : 'Open')),
     isExpired: expired,
+    isClosed,
     description: text(raw.description),
     responsibilities: list(raw.responsibilities),
     qualifications: list(raw.qualifications ?? raw.eligibilityRequirements),
@@ -80,5 +84,5 @@ export function unpackOpportunityPage(payload) {
   if (Array.isArray(payload?.content)) return payload.content;
   if (Array.isArray(payload?.opportunities)) return payload.opportunities;
   if (Array.isArray(payload?.items)) return payload.items;
-  return [];
+  throw new Error('The opportunity service returned an invalid list response.');
 }
