@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: aapjmora
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: DATABASE_PATH
+        value: /var/data/aapjmora.sqlite
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: aapjmora-data
+      mountPath: /var/data
+      sizeGB: 1

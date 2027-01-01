@@ -1,54 +1,55 @@
-# AABJORA — Opportunities and Student Dashboard
+# AAPJMORA — Online Job & Internship Portal
 
-A React/Vite frontend for exploring opportunities and managing a student profile. The development integration retrieves current remote listings from Jobicy and can switch to the team Spring Boot opportunity API without changing presentation components.
+A complete career-portal prototype with an original, responsive React UI, Node.js REST API and persistent SQLite database. It replaces the earlier opportunity-discovery-only screens in this repository.
 
-## Student profile and dashboard
+## Features
 
-Open `/dashboard` to manage a student profile, education, skills, experience, a PDF resume and saved opportunities. The default profile and resume storage is local to the current browser and device; it is not an authenticated or production-ready account. The profile service contract and Spring Boot integration requirements are documented in [the dashboard module](src/Abjora%20User%20Dashboard/README.md).
+- Registration/login, hashed passwords (scrypt), server-side sessions and role-based access.
+- Explore jobs and internships in 18 career fields; filter by search, location, type, remote/hybrid/on-site mode and application month. January–May 2027 demonstration listings cover multiple professions.
+- Opportunity detail, saved opportunities, application submission and status tracking, résumé links and student profile.
+- Admin panel: create/edit/archive opportunities, review applications, change status, inspect registered users. Notifications are created for application and status changes.
+- Live external remote jobs from Jobicy. External listings redirect to their source; no fake application is reported.
+- 30 explicitly labelled demonstration records, **not actual vacancies**. Real portal listings must be added by an authorized admin; there is no licensed feed covering all job boards, cities or future vacancies.
 
-## Run locally
+## Run locally in VS Code
 
-Requires Node.js 24 and npm 11. Open two PowerShell terminals in the project directory.
-
-Terminal 1:
+Requires Node.js 24+ and npm. Open this repository in VS Code and run:
 
 ```powershell
 npm ci
-npm run dev:feed
+npm run build
+npm start
 ```
 
-Terminal 2:
+Open **http://127.0.0.1:8787**. `run-local.cmd` is a Windows convenience launcher. For frontend development, use two terminals: `npm run dev:api` then `npm run dev` (Vite proxies `/api`). The database is created at `data/aapjmora.sqlite` and is excluded from Git. No external database installation is required.
+
+### Local admin account
+
+Before the first server start, set your own long password in a local terminal (never commit it):
 
 ```powershell
-npm run dev
+$env:ADMIN_EMAIL = 'admin@aapjmora.local'
+$env:ADMIN_PASSWORD = Read-Host 'Enter an administrator password (at least 12 characters)'
+npm start
 ```
 
-Open the URL printed by Vite. The feed proxy requires internet access. If the provider is unavailable, the application reports an error; it does not substitute demo listings. The local proxy caches requests for at least one hour to respect provider terms.
+The bootstrap account is created once if that email is not registered. Login via `/login`. Students register normally. Demo submissions are persisted but should never be represented as genuine job applications.
 
-`npm run build`, `npm run lint`, and `npm run test` verify the frontend build, code quality, and unit tests respectively.
+## Backend architecture
 
-## Team Spring Boot integration
+- `server/portal.mjs`: HTTP API, validation, access controls, sessions, SQLite schema, static production serving.
+- `server/seed.mjs`: labelled sample listings and career field catalogue.
+- `server/jobicy-feed.mjs`: remote source integration (cached for an hour).
+- `src/portal/`: active discovery, account, shared UI and dashboard modules.
+- `src/styles/portal.css`: responsive original design system.
+- Earlier modules/specifications remain in Git for historical/team integration reference; they are not the active application entry point.
 
-Copy `.env.example` to `.env` and set `VITE_OPPORTUNITY_SOURCE=spring` when the team backend exposes `GET /api/opportunities` and `GET /api/opportunities/{id}`. Set `VITE_API_BASE_URL` to that backend. The adapter accepts an array, Spring `Page.content`, `opportunities`, or `items` response and does not fall back to fabricated data when a request fails.
+## QA and Postman
 
-`VITE_APPLICATION_ROUTE` identifies the teammate-owned application flow. It receives only `opportunityId`, title, company, deadline, and type. Live Jobicy records continue to open their original source instead of reporting a false submission.
+`npm run build`, `npm test`, and `npm run test:api` verify the application build and functionality. The API integration test uses an isolated temporary database and checks success responses, registration, wrong credentials, authorization, duplicate applications, profile, saved opportunities, admin CRUD, application review and notifications.
 
-## Figma handoff
+Import `docs/AAPJMORA.postman_collection.json` into Postman. Run Health, List Opportunities, Get Opportunity, and Categories with the backend running. Other requests use Postman's cookie jar and local collection variables; see `docs/PORTAL_API.md`. See `docs/PORTAL_API.md` for authentication and API endpoints.
 
-The editable file is [AABJORA — Opportunity Discovery UI/UX](https://www.figma.com/design/Xgs1ztcMiqVnBTZjtSrONi/AABJORA-%E2%80%94-Opportunity-Discovery-UI-UX?node-id=0-1). It contains local components, a desktop homepage and a browse-opportunities frame. Figma reported exhausted daily AI credits; details, responsive frames, and prototype flow require completion and verification. The sharing dialog indicates team members can view; wider link access was not verified.
+## Deployment
 
-Spring Page responses currently load only the first page; filters and load-more operate on the records received. A real team backend, pagination contract, authentication, and CORS policy must be tested together before integration is complete.
-
-## Coverage and limitations
-
-- Jobicy provides remote listings worldwide; a listing's geographic eligibility may exclude India. A remote listing is not necessarily work-from-anywhere.
-- The current integration fetches up to 500 listings within Jobicy's recent feed window. It does not aggregate Internshala, Unstop, or every website, and does not guarantee current vacancy status. Consult the original listing before applying.
-- Salary fields are displayed when available. Compensation ranges apply only after selecting the original currency and pay period; undisclosed pay is excluded from range results.
-- The frontend has no authentication or application-submission backend. Live listings link to their original source.
-- This is a development setup, not a production-ready service for thousands of users. See [live source integration](docs/LIVE_SOURCES.md) for scaling and licensing requirements.
-- Older documentation and the earlier `AABJORA_UI_UX_Opportunity_Discovery.zip` describe the original illustrative demo and are not the current live-feed build.
-
-## Project structure
-
-`src/` contains the UI and data adapters. `src/Abjora User Dashboard/` contains the student dashboard, its styles, profile service and tests. `server/jobicy.mjs` provides the local feed proxy, and `docs/` contains integration and design notes. Provider data should not be treated as verified facts without checking the original listing.
-
+Use a Node.js host that supports persistent storage, Node 24, a public HTTPS URL, and environmental secrets. Build command: `npm ci && npm run build`; start command: `npm start`. Set `PORT` as required by hosting, `NODE_ENV=production`, `DATABASE_PATH` to a persistent volume path, and private `ADMIN_EMAIL`/`ADMIN_PASSWORD` variables. Do not put credentials, session tokens or the database in GitHub. The app serves the built React SPA and API from the same origin. GitHub Pages alone cannot run this backend. Full production readiness requires backup/restore, monitoring, security review, privacy terms, email verification, password reset and compliant job-feed agreements; this is a functional student project, not a guarantee of unlimited availability.
