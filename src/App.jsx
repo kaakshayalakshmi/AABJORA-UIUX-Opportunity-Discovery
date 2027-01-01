@@ -31,7 +31,7 @@ export default function App() {
   const loadOpportunities = useCallback(async () => {
     setLoading(true);
     setError('');
-    try { setOpportunities((await api('/opportunities')).opportunities); }
+    try { setOpportunities((await api('/opportunities')).opportunities.filter(o=>o.source!=='Demo')); }
     catch (e) { setError(e.message); }
     finally { setLoading(false); }
   }, []);
@@ -48,15 +48,21 @@ export default function App() {
     try {
       const result = await api('/live');
       setLive(result.jobs.map(mapLive));
+      if(result.unavailable) notify('Some sources are unavailable. Showing partial results.');
       liveLoaded.current = true;
     } catch (e) { setLiveError(e.message); }
     finally { liveRequest.current = false; setLiveLoading(false); }
   }, []);
   useEffect(() => {
-    api('/opportunities').then(r => setOpportunities(r.opportunities)).catch(e => setError(e.message)).finally(() => setLoading(false));
+    api('/opportunities').then(r => setOpportunities(r.opportunities.filter(o=>o.source!=='Demo'))).catch(e => setError(e.message)).finally(() => setLoading(false));
     api('/auth/me').then(r => setUser(r.user)).catch(() => {}).finally(() => setAuthLoading(false));
     return () => clearTimeout(toastTimer.current);
   }, []);
+  useEffect(()=>{
+    void Promise.resolve().then(()=>loadLive());
+    const timer=setInterval(()=>loadLive(true),3600000);
+    return ()=>clearInterval(timer);
+  },[loadLive]);
   const userId = user?.id;
   useEffect(() => { if (userId) void Promise.resolve().then(refreshUserData); }, [userId, refreshUserData]);
   const toggleSave = async (o) => {

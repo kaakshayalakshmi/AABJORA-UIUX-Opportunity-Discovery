@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, createReadStream, statSync } from 'node:fs';
 import { resolve, extname, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { categories, seedOpportunities } from './seed.mjs';
-import { fetchJobicyPages } from './jobicy-feed.mjs';
+import { vacancies } from './vacancies.mjs';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const DB_PATH=process.env.DATABASE_PATH||resolve(ROOT,'data','aabjora.sqlite');
 const PORT=Number(process.env.PORT||8787);
@@ -25,7 +25,8 @@ const passwordHash=(password)=>{const salt=randomBytes(16).toString('hex');retur
 function passwordMatches(password,encoded){const [salt,digest]=encoded.split(':');return timingSafeEqual(Buffer.from(digest,'hex'),scryptSync(password,salt,64));}
 const oppFields=['title','company','category','type','location','mode','compensation','skills','duration','experience','deadline','startDate','description','requirements','source','sourceUrl','active','featured'];
 const insertOpp=db.prepare(`INSERT OR IGNORE INTO opportunities(id,${oppFields.join(',')},createdAt) VALUES(${Array(oppFields.length+2).fill('?').join(',')})`);
-for(const o of seedOpportunities()) insertOpp.run(o.id,...oppFields.map(k=>o[k]),now());
+if(process.env.NODE_ENV!=='test') db.exec("UPDATE opportunities SET active=0 WHERE source='Demo' AND active=1");
+else for(const o of seedOpportunities()) insertOpp.run(o.id,...oppFields.map(k=>o[k]),now());
 const adminEmail=String(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
 const adminPassword=process.env.ADMIN_PASSWORD;
 if(adminEmail&&adminPassword&&adminPassword.length>=12&&!db.prepare('SELECT 1 FROM users WHERE email=?').get(adminEmail)) db.prepare('INSERT INTO users(id,name,email,password,role,createdAt) VALUES(?,?,?,?,?,?)').run(randomUUID(),'Portal Administrator',adminEmail,passwordHash(adminPassword),'admin',now());
@@ -47,7 +48,7 @@ const statuses=['Submitted','Under review','Shortlisted','Interview','Accepted',
 function applicationRows(userId){return db.prepare(`SELECT a.*,o.title,o.company,o.category,o.type,o.location,o.mode,o.source FROM applications a JOIN opportunities o ON a.opportunityId=o.id ${userId?'WHERE a.userId=?':''} ORDER BY a.createdAt DESC`).all(...(userId?[userId]:[]));}
 function parseOpportunity(input,existing={}){const o={...existing,...input};let result={};for(const key of oppFields)result[key]=['active','featured'].includes(key)?Number(Boolean(o[key])):str(o[key],['description','requirements'].includes(key)?6000:500);result.source=existing.source==='Demo'?'Demo':'Portal';assert(result.title&&result.company&&result.location&&result.description,400,'Title, company, location and description are required.');assert(categories.includes(result.category),400,'Select a valid career field.');assert(['Internship','Full-time','Part-time','Contract'].includes(result.type),400,'Select a valid opportunity type.');assert(['Remote','Hybrid','On-site'].includes(result.mode),400,'Select a valid work mode.');assert(validDate(result.deadline)&&validDate(result.startDate),400,'Enter valid dates.');assert(validUrl(result.sourceUrl),400,'Enter a valid source URL.');return result;}
 let liveCache=null,livePromise=null;
-async function liveFeed(){if(liveCache&&Date.now()-Date.parse(liveCache.fetchedAt)<3600000)return liveCache;if(!livePromise)livePromise=fetchJobicyPages().then(result=>{liveCache=result;return result;}).finally(()=>{livePromise=null});return livePromise;}
+async function liveFeed(){if(liveCache&&Date.now()-Date.parse(liveCache.fetchedAt)<3600000)return liveCache;if(!livePromise)livePromise=vacancies().then(result=>{liveCache=result;return result;}).finally(()=>{livePromise=null});return livePromise;}
 const loginAttempts=new Map();
 function rateLimit(req){const key=req.socket.remoteAddress||'unknown';const previous=loginAttempts.get(key);const at=Date.now();if(!previous||at-previous.time>60000){loginAttempts.set(key,{time:at,count:1});return;}previous.count++;assert(previous.count<=20,429,'Too many attempts. Please try again in one minute.');}
 async function api(req,res,url){const p=url.pathname;const method=req.method;let match;
