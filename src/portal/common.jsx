@@ -13,7 +13,7 @@ export const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-IN',{da
 export const fmtTime=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
 export async function api(path,options={}){const r=await fetch(`/api${path}`,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...options.headers}});let d;try{d=await r.json();}catch{throw new Error('The server returned an invalid response.');}if(!r.ok)throw new Error(d.message||'Something went wrong.');return d;}
 export const request=(path,method,data)=>api(path,{method,body:data===undefined?undefined:JSON.stringify(data)});
-export function Logo(){return <Link to="/" className="brand"><span className="brand-mark"><Compass size={25} strokeWidth={2.5}/></span><span>AAPJ<span>MORA</span><small>YOUR NEXT CHAPTER</small></span></Link>;}
+export function Logo(){return <Link to="/" className="brand"><span className="brand-mark"><Compass size={25} strokeWidth={2.5}/></span><span>AAB<span>JORA</span><small>YOUR NEXT CHAPTER</small></span></Link>;}
 export function Pill({children,tone='neutral'}){return <span className={`pill ${tone}`}>{children}</span>;}
 export function Empty({title='Nothing to show yet',description='Try exploring more opportunities.',action}){return <div className="empty"><Inbox size={38}/><h3>{title}</h3><p>{description}</p>{action}</div>;}
 export function Loading(){return <div className="empty"><span className="spinner"/><p>Loading your workspace...</p></div>;}
