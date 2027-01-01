@@ -1,4 +1,4 @@
-# AAPJMORA — Online Job & Internship Portal
+# AABJORA — Online Job & Internship Portal
 
 A complete career-portal prototype with an original, responsive React UI, Node.js REST API and persistent SQLite database. It replaces the earlier opportunity-discovery-only screens in this repository.
 
@@ -21,14 +21,14 @@ npm run build
 npm start
 ```
 
-Open **http://127.0.0.1:8787**. `run-local.cmd` is a Windows convenience launcher. For frontend development, use two terminals: `npm run dev:api` then `npm run dev` (Vite proxies `/api`). The database is created at `data/aapjmora.sqlite` and is excluded from Git. No external database installation is required.
+Open **http://127.0.0.1:8787**. `run-local.cmd` is a Windows convenience launcher. For frontend development, use two terminals: `npm run dev:api` then `npm run dev` (Vite proxies `/api`). The database is created at `data/aabjora.sqlite` and is excluded from Git. No external database installation is required.
 
 ### Local admin account
 
 Before the first server start, set your own long password in a local terminal (never commit it):
 
 ```powershell
-$env:ADMIN_EMAIL = 'admin@aapjmora.local'
+$env:ADMIN_EMAIL = 'admin@aabjora.local'
 $env:ADMIN_PASSWORD = Read-Host 'Enter an administrator password (at least 12 characters)'
 npm start
 ```
@@ -48,7 +48,7 @@ The bootstrap account is created once if that email is not registered. Login via
 
 `npm run build`, `npm test`, and `npm run test:api` verify the application build and functionality. The API integration test uses an isolated temporary database and checks success responses, registration, wrong credentials, authorization, duplicate applications, profile, saved opportunities, admin CRUD, application review and notifications.
 
-Import `docs/AAPJMORA.postman_collection.json` into Postman. Run Health, List Opportunities, Get Opportunity, and Categories with the backend running. Other requests use Postman's cookie jar and local collection variables; see `docs/PORTAL_API.md`. See `docs/PORTAL_API.md` for authentication and API endpoints.
+Import `docs/AABJORA.postman_collection.json` into Postman. Run Health, List Opportunities, Get Opportunity, and Categories with the backend running. Other requests use Postman's cookie jar and local collection variables; see `docs/PORTAL_API.md`. See `docs/PORTAL_API.md` for authentication and API endpoints.
 
 ## Deployment
 

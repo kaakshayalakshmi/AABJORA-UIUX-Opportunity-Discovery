@@ -1,4 +1,4 @@
-# AAPJMORA Portal API
+# AABJORA Portal API
 
 Base URL: `http://127.0.0.1:8787/api`. Requests and responses use JSON. Login/register create an HttpOnly session cookie. Postman should retain cookies automatically. The user role is determined server-side; only admins may access `/admin/*` APIs. Registration and application creation return 201 Created; successful reads and updates return 200 OK.
 

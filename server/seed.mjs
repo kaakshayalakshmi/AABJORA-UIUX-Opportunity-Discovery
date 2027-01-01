@@ -35,7 +35,7 @@ export function seedOpportunities() {
   return samples.map((item, i) => {
     const [title,category,type,location,mode,compensation,skills,duration]=item;
     const m=String(1+Math.floor(i/6)).padStart(2,'0');
-    return {id:`demo-${String(i+1).padStart(2,'0')}`,title,company:'AAPJMORA Preview Studio',category,type,location,mode,compensation,skills,duration,experience:i%4===1?'0–2 years':'Fresher / Student',deadline:`2027-${m}-${String(15+i%12).padStart(2,'0')}`,startDate:`2027-${m}-28`,description:`This is a demonstration ${type.toLowerCase()} showing how a ${title.toLowerCase()} opportunity would appear in AAPJMORA. Explore the requirements and try the sample application workflow. This is not an actual employer vacancy.`,requirements:`Relevant education or interest in ${category.toLowerCase()}, strong communication and willingness to learn. Familiarity with ${skills}.`,source:'Demo',sourceUrl:'',active:1,featured:i<8?1:0};
+    return {id:`demo-${String(i+1).padStart(2,'0')}`,title,company:'AABJORA Preview Studio',category,type,location,mode,compensation,skills,duration,experience:i%4===1?'0–2 years':'Fresher / Student',deadline:`2027-${m}-${String(15+i%12).padStart(2,'0')}`,startDate:`2027-${m}-28`,description:`This is a demonstration ${type.toLowerCase()} showing how a ${title.toLowerCase()} opportunity would appear in AABJORA. Explore the requirements and try the sample application workflow. This is not an actual employer vacancy.`,requirements:`Relevant education or interest in ${category.toLowerCase()}, strong communication and willingness to learn. Familiarity with ${skills}.`,source:'Demo',sourceUrl:'',active:1,featured:i<8?1:0};
   });
 }
 
